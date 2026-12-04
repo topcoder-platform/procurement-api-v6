@@ -15,5 +15,8 @@
   "branch": "develop",
   "images": {
     "procurement-api-v6": "procurement-api-v6"
+  },
+  "imageUsers": {
+    "procurement-api-v6": "app"
   }
 }
