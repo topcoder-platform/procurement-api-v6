@@ -1,8 +1,9 @@
-ARG NODE_VERSION=26.12.1
+# syntax=docker/dockerfile:1.7
+ARG NODE_VERSION=26.13.1
 ARG PNPM_VERSION=11.15.1
 
 # ---- Base Stage ----
-FROM node:${NODE_VERSION}-alpine3.24@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS base
+FROM node:${NODE_VERSION}-alpine3.24@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS base
 ARG PNPM_VERSION
 WORKDIR /usr/src/app
 
@@ -13,6 +14,7 @@ RUN apk upgrade --no-cache && npm install -g pnpm@${PNPM_VERSION}
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY tools ./tools
 RUN pnpm install --frozen-lockfile
+COPY prisma.config.ts ./
 COPY prisma ./prisma
 RUN DATABASE_URL="postgresql://user:pass@localhost:5432/db?schema=public" pnpm prisma generate
 
@@ -31,11 +33,9 @@ RUN pnpm prune --prod
 # ---- Production Stage ----
 FROM alpine:3.24@sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a AS production
 ARG NODE_VERSION
-# Alpine replaces old APK patch versions. Keep the configured Node major while
-# accepting maintained patch releases and verify the selected runtime below.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache "nodejs-current~${NODE_VERSION%%.*}" \
-    && test "$(node -p 'process.versions.node.split(".")[0]')" = "${NODE_VERSION%%.*}" \
+    && apk add --no-cache 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0' 'nodejs-current~26.13.1' \
+    && test "$(node -p 'process.versions.node')" = "${NODE_VERSION}" \
     && addgroup -g 10001 app \
     && adduser -D -u 10001 -G app -h /home/app app
 
@@ -44,6 +44,10 @@ ENV NODE_ENV=production \
 WORKDIR /usr/src/app
 COPY --from=build --chown=10001:10001 /usr/src/app/dist ./dist
 COPY --from=prod-deps --chown=10001:10001 /usr/src/app/node_modules ./node_modules
+
+# Public RDS roots for verified PostgreSQL connections.
+ADD --checksum=sha256:b1711d12bae51838581281e23b6cb97b1074016873b4dafc80ed14002462dd77 --chmod=0444 \
+    https://truststore.pki.rds.amazonaws.com/us-east-1/us-east-1-bundle.pem /etc/ssl/certs/rds-us-east-1.pem
 
 USER app
 
