@@ -18,5 +18,10 @@
   },
   "imageUsers": {
     "procurement-api-v6": "app"
+  },
+  "devJwtParameters": {
+    "procurement-api-v6": [
+      "/config/common/global-appvar/JWT_ISSUER_POLICIES"
+    ]
   }
 }
