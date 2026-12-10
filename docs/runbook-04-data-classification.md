@@ -1,5 +1,11 @@
 # procurement-api-v6 — Data flow and classification
 
+## Personally identifiable information (PII)
+
+**Vendor contacts.** Vendor records have `contactName`, `contactEmail`, `contactPhone` and `address` fields. A named contact’s work details and an address that identifies an individual are PII. Restrict these fields in vendor exports and contract or invoice reports joined to the vendor. [schema.prisma](../prisma/schema.prisma) · [vendors.controller.ts](../src/vendors/vendors.controller.ts)
+
+**Free text.** Contract and invoice descriptions can contain identifying information entered by staff. Use a contract or invoice reference when investigating a discrepancy and redact contact details from examples. [schema.prisma](../prisma/schema.prisma)
+
 ## Data in motion
 
 Validate the caller against the method's access metadata and validate the request DTO. Persist the vendor, contract, invoice or renewal change. A renewal stage transition changes the pipeline used by dashboard reads. Compare the underlying contract and renewal records when a dashboard disagrees with a recent update.
