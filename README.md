@@ -158,3 +158,7 @@ tested minimatch adapter. Run `pnpm audit` and `pnpm test:dependency-compat`
 alongside the existing lint, build and test checks when changing dependencies.
 Container bases are pinned by digest, and Alpine packages receive security
 updates during image builds.
+
+## Production technical and security runbook
+
+[Service overview and runbook contents](docs/runbook-01-service-overview.md)
